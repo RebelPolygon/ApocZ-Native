@@ -21,6 +21,12 @@ public sealed class DetailSettings
     /// <summary>Anisotropic filtering level: 1 (Console: the game's trilinear filtering), 2, 4, 8 or 16 (see
     /// TextureFiltering). Can be changed while playing.</summary>
     public int AnisotropicFiltering { get; set; } = 1;
+
+    /// <summary>Field of view: horizontal degrees at 16:9, or 0 for Console (see FieldOfView).</summary>
+    public int FieldOfView { get; set; }
+
+    /// <summary>Brightness: 0 is Console; 1 to 5 brighten, -1 to -3 darken (see Brightness).</summary>
+    public int Brightness { get; set; }
 }
 
 /// <summary>

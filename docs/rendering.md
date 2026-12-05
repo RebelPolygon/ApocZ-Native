@@ -1,8 +1,9 @@
 # Rendering
 
 How ApocZ Native draws the game: frame rates above 30 without changing the game's speed, interpolation, output
-and 3D resolution, draw distance, shadow quality and anisotropic filtering. Player-facing descriptions of the options are in
-[settings.md](settings.md); test switches and measuring tools are in [developer.md](developer.md).
+and 3D resolution, draw distance, shadow quality, anisotropic filtering, field of view and brightness.
+Player-facing descriptions of the options are in [settings.md](settings.md); test switches and measuring tools
+are in [developer.md](developer.md).
 
 Runtime code lives in `src/ApocZ.Compat/` (`FrameSync.cs`, `Interpolation.cs`, `VirtualScreen.cs`,
 `DrawDistance.cs`, `Shadows.cs`, `TextureFiltering.cs`); the patches that route the game's code there are in
@@ -334,8 +335,29 @@ doesn't pace anything. In-game CPU use fell from about 205% to about 35% (percen
   shrunken copy of the picture at other resolutions. Fixed in the shader translation (see
   [shaders.md](shaders.md)).
 
+## Field of view
+
+The game builds every gameplay view from the player's `Zoom`, a vertical angle it sets per state (60° at the hip,
+45° on iron sights, down to about 9° through the strongest scope, about 51° in third person, 45° in a vehicle) and
+eases between. All of those views and their sky dome are made by nine `Matrix.CreatePerspectiveFieldOfView` calls
+in `PlayerBase.Update`, which the relinker sends to `FieldOfView.GameplayProjection` (`Relinker.FieldOfView.cs`).
+It widens each angle by the same factor on its tangent, tan(new / 2) = k × tan(old / 2), so every zoom level keeps
+its magnification relative to the hip view, and the game's own state stays in console units. Console is k = 1,
+bit for bit the original projection.
+
+Left alone: the first-person gun and arms (their own projection, whose zoom the scope overlay tests against fixed
+values), the menus and Set Character, and the shadow maps. Frustum culling and the lighting follow the drawn
+projection, so a wider view draws more of the world.
+
+## Brightness
+
+The game has a brightness value of its own, `LevelOutside.VideoBrightness`: a multiplier on the sun, ambient and
+point lights in the lighting pass, with a slider from 0.5 to 2 on a menu ApocZ never shows. `Brightness` sets it
+every frame from the setting: 1 at Console, up to 2 at +5, down to 0.55 at -3. Because it scales the light, black
+stays black and the HUD is untouched; a full-screen brightening pass would lift black to grey instead.
+
 ## Not yet
 
-Field of view, brightness on the Settings screen, anti-aliasing, ultrawide layouts (the
+Anti-aliasing, ultrawide layouts (the
 1280×720 screen is letterboxed), sharper fonts, and look input applied at the display rate to remove the extra
 latency.

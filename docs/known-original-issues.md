@@ -37,6 +37,9 @@ started a step away from their feet, further with a low sun. The original compar
 large depth offset. At High and Ultra shadow quality the offset is much smaller, so shadows meet the feet; Console
 keeps the original.
 
+**No brightness setting.** Nights could be too dark to see. The game had a brightness value, on a menu it never
+showed; ApocZ Native's Settings screen sets it (**Settings → Graphics → Brightness**).
+
 **Camera flying in when entering a vehicle.** In single-player, the camera swept in from wherever it last was,
 often from under or across the map, for about a second. It now starts behind the vehicle, as it always did online.
 
@@ -65,8 +68,6 @@ recover from a damaged save.
 
 **Status or inventory lost, or respawning without cause.** Listed as fixed in v1.2, but still reported afterwards.
 Not fixed.
-
-**No brightness setting.** The original has none, and ApocZ Native's Settings screen doesn't have one yet.
 
 **"Connect" removes a vehicle's wheels.** Reported once; not reproduced.
 

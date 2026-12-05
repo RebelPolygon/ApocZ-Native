@@ -415,6 +415,8 @@ public static class FrameSync
     {
         _game = game;
         TextureFiltering.Frame(game.GraphicsDevice);
+        AudioVolume.Frame();
+        Brightness.Frame(game.GraphicsDevice);
         double now = Now;
         if (!_levelFrame)
         {

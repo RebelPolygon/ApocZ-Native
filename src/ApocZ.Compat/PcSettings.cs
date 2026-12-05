@@ -23,7 +23,7 @@ public static partial class PcInput
 
     // ---- Rows -----------------------------------------------------------------------------------
 
-    sealed record Row(string Label, Func<string>? Value = null, Action<int>? Change = null, Func<bool>? Enabled = null, string? Note = null)
+    sealed record Row(string Label, Func<string>? Value = null, Action<int>? Change = null, Func<bool>? Enabled = null, string? Note = null, string? Hint = null)
     {
         public bool IsHeader => Value == null;
         public bool IsEnabled => Enabled?.Invoke() ?? true;
@@ -32,6 +32,7 @@ public static partial class PcInput
     static GraphicsSettings G => PortSettings.Current.Graphics;
     static ControlSettings C => PortSettings.Current.Controls;
     static DetailSettings D => PortSettings.Current.Detail;
+    static AudioSettings AU => PortSettings.Current.Audio;
 
     static readonly Row[] Rows =
     [
@@ -43,11 +44,19 @@ public static partial class PcInput
             d => (G.SceneWidth, G.SceneHeight) = Step(Resolutions.Scene(), G.SceneWidth, G.SceneHeight, d)),
         new("Frame Rate", () => FrameRates.Label(G.FrameRate), d => G.FrameRate = StepValue(FrameRates.Choices.Select(c => c.Value).ToArray(), G.FrameRate, d)),
         new("Vertical Sync", () => G.VSync ? "On" : "Off", d => G.VSync = !G.VSync, () => G.FrameRate == FrameRates.MatchDisplay, "With Match display only"),
+        new("HUD", () => G.ShowHud ? "Shown" : "Hidden", d => G.ShowHud = !G.ShowHud, Hint: "F1 toggles it while playing"),
         new("Graphics"),
         new("Draw Distance", () => D.DrawDistance.ToString(), d => D.DrawDistance = StepValue(Enum.GetValues<DrawDistancePreset>(), D.DrawDistance, d)),
         new("Shadow Quality", () => D.ShadowQuality.ToString(), d => D.ShadowQuality = StepValue(Enum.GetValues<ShadowQualityPreset>(), D.ShadowQuality, d)),
         new("Anisotropic Filtering", () => TextureFiltering.Label(D.AnisotropicFiltering),
             d => D.AnisotropicFiltering = StepValue(TextureFiltering.Levels, TextureFiltering.Level(D.AnisotropicFiltering), d)),
+        new("Field of View", () => FieldOfView.Label(D.FieldOfView),
+            d => D.FieldOfView = StepValue(FieldOfView.Choices, FieldOfView.Choices.Contains(D.FieldOfView) ? D.FieldOfView : 0, d)),
+        new("Brightness", () => Brightness.Label(D.Brightness), d => D.Brightness = Math.Clamp(D.Brightness + d, Brightness.Min, Brightness.Max)),
+        new("Audio"),
+        new("Master Volume", () => $"{AU.Master}%", d => AU.Master = Math.Clamp(AU.Master + d * 10, 0, 100)),
+        new("Music Volume", () => $"{AU.Music}%", d => AU.Music = Math.Clamp(AU.Music + d * 10, 0, 100)),
+        new("Effects Volume", () => $"{AU.Effects}%", d => AU.Effects = Math.Clamp(AU.Effects + d * 10, 0, 100)),
         new("Controls"),
         new("Mouse Sensitivity", () => Math.Round(C.MouseSensitivity * 100).ToString("0"),
             d => C.MouseSensitivity = Math.Clamp(MathF.Round(C.MouseSensitivity * 100) + d, 1, 50) / 100f),
@@ -356,6 +365,7 @@ public static partial class PcInput
                 Text(">", ArrowRightX, y, Color.LightGray, scale);
             }
             if (selected && !row.IsEnabled && row.Note != null) Text(row.Note, ArrowRightX + 50 - Width(row.Note, 0.7f), y + 26, new Color(110, 110, 110), 0.7f);
+            else if (selected && row.Hint != null) Text(row.Hint, ArrowRightX + 50 - Width(row.Hint, 0.7f), y + 26, new Color(110, 110, 110), 0.7f);
         }
 
         // Button prompts, as the game draws them.

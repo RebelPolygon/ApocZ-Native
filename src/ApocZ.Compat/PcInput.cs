@@ -146,6 +146,8 @@ public static partial class PcInput
             PortSettings.Current.Graphics.Fullscreen = !PortSettings.Current.Graphics.Fullscreen;
             PortSettings.Current.Save();
         }
+        // F1: show or hide the HUD, anywhere.
+        if (keys.IsKeyDown(Keys.F1) && !_hotkeysLast.IsKeyDown(Keys.F1)) Hud.Toggle();
         _hotkeysLast = keys;   // unfiltered, so a held key never looks newly pressed
         if (alt && keys.IsKeyDown(Keys.Enter)) keys = new KeyboardState([.. keys.GetPressedKeys().Where(k => k != Keys.Enter)]);
         int pointerSeq = Volatile.Read(ref _pointerSeq);

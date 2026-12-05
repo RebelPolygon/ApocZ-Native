@@ -172,3 +172,5 @@ open, your keys go to the chat, not the game. Chat is keyboard only.
 
 F11 or Alt+Enter switches between a window and full screen, anywhere in the game. The choice is saved; it is
 the same as **Display Mode** under **Settings → Display**.
+
+F1 shows or hides the HUD, also anywhere; it is the same as **HUD** under **Settings → Display**.

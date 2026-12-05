@@ -38,6 +38,7 @@ public sealed partial class Relinker
     {
         Directory.CreateDirectory(outputDir);
         _resolver.AddSearchDirectory(outputDir);
+        _resolver.AddSearchDirectory(inputDir);   // the game's own assemblies, before each is relinked (e.g. to tell structs)
         var inputs = Directory.EnumerateFiles(inputDir)
             .Where(f => f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
             .ToList();
@@ -56,6 +57,9 @@ public sealed partial class Relinker
                                                            new ReaderParameters { AssemblyResolver = _resolver });
             unresolved += Verify(module);
         }
+        // The resolver keeps the assemblies it loaded open; Windows can't delete open files, and the installer deletes
+        // its temporary folder (which holds the game's original assemblies) next.
+        _resolver.Dispose();
         return unresolved;
     }
 
@@ -99,6 +103,8 @@ public sealed partial class Relinker
         PatchResolution(module);
         PatchInterpolation(module); // Relinker.Interpolation.cs
         PatchTextureFiltering(module); // Relinker.TextureFiltering.cs
+        PatchFieldOfView(module);  // Relinker.FieldOfView.cs
+        PatchHud(module);          // Relinker.Hud.cs
         PatchPerformance(module);   // Relinker.Performance.cs
     }
 

@@ -97,6 +97,9 @@ too would make FAudio swap them back into noise. FAudio also reads XACT's floats
 "Distance" variable's maximum of 20000 reads as almost zero, so the distance-controlled loops (Geiger
 counter, ocean, forest, fire) would play at full volume everywhere. The installer swaps exactly those floats.
 
+The game's sound settings define a "Music" category, but every sound, the theme song included, sits in "Default".
+The installer moves the theme into "Music", so the Settings screen can set music and effects volumes apart.
+
 ## Shaders: the hardest part
 
 A **shader** is a small program that runs on the graphics card and decides where each vertex goes (vertex

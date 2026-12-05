@@ -18,6 +18,7 @@ public sealed class PortSettings
     public DetailSettings Detail { get; set; } = new();
     public GraphicsSettings Graphics { get; set; } = new();
     public NetworkSettings Network { get; set; } = new();
+    public AudioSettings Audio { get; set; } = new();
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     static PortSettings? _current;
@@ -61,4 +62,12 @@ public sealed class ControlSettings
     public bool ToggleSprint { get; set; }
     /// <summary>Let controllers play the game while its window isn't focused (XNA's behaviour). Off by default.</summary>
     public bool ControllerInBackground { get; set; }
+}
+
+public sealed class AudioSettings
+{
+    /// <summary>Volumes in percent (0-100); 100 is the game as it was. See AudioVolume.</summary>
+    public int Master { get; set; } = 100;
+    public int Music { get; set; } = 100;
+    public int Effects { get; set; } = 100;
 }

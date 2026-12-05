@@ -19,6 +19,9 @@ public sealed class GraphicsSettings
     /// rate without waiting for it (a little less latency; may tear). Fixed caps never use vertical sync.</summary>
     public bool VSync { get; set; } = true;
 
+    /// <summary>Show the in-game HUD (stats, prompts, crosshair, messages). F1 toggles it while playing (see Hud).</summary>
+    public bool ShowHud { get; set; } = true;
+
     /// <summary>Borderless full screen on the window's display.</summary>
     public bool Fullscreen { get; set; }
 

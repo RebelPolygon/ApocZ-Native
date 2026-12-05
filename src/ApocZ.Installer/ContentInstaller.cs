@@ -47,6 +47,13 @@ public static class ContentInstaller
                     int swapped = file.EndsWith(".xgs", StringComparison.OrdinalIgnoreCase)
                         ? XactFloatSwap.ConvertGlobalSettings(data)
                         : XactFloatSwap.ConvertSoundBank(data);
+                    if (file.EndsWith(".xsb", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // The theme song gets the Music category, so Settings can set music and effects apart.
+                        var moved = Audio.MusicCategory.Assign(data, ["ApocThemeTest"]);
+                        log(moved.Count > 0 ? $"  {Path.GetFileName(file)}: {string.Join(", ", moved)} moved to the Music category"
+                                            : $"  WARNING: {Path.GetFileName(file)}: the theme cue wasn't found; music follows the effects volume");
+                    }
                     File.WriteAllBytes(target, data);
                     log($"  {Path.GetFileName(file)}: {(swapped < 0 ? "already little-endian" : $"{swapped} floats byte-swapped")}");
                     converted++;

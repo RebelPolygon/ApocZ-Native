@@ -56,7 +56,8 @@ original look, frame rate and behaviour. On top of that:
   ([controls](docs/controls.md)).
 - **A Settings screen** in the game's style: resolution, 3D resolution, frame rate up to 1000 with
   smooth interpolation (the game still runs at its original 30 ticks a second), draw distance, shadow
-  quality, anisotropic filtering up to 16x and mouse options.
+  quality, anisotropic filtering up to 16x, field of view, brightness, a HUD toggle, music and effects
+  volumes, and mouse options ([settings](docs/settings.md)).
 - **Multiplayer again.** Xbox Live is gone; ApocZ Native brings back LAN play, with joining by address,
   host migration and text chat ([multiplayer](docs/multiplayer.md)).
 - **Fixes**, including those promised for the never-released v1.3: character saves, tent limits and
@@ -68,9 +69,8 @@ Windows); saves in `~/.local/share/ApocZ-Native/` or `Documents\SavedGames\ApocZ
 
 ## Roadmap
 
-- **Next:** HUD toggle, audio volumes, field of view and brightness; vicinity voice chat (v1.3);
-  private sessions and tents kept through host changes (v1.3); the first release (portable Windows and
-  Linux builds) with a first-run screen that takes your game file.
+- **Next:** the v1.3 multiplayer promises: private sessions, tents kept through host changes, and
+  vicinity voice chat.
 - **Later:** save loading that recovers from bad data, rebindable keys, internet play without port
   forwarding, an optional dedicated server.
 
