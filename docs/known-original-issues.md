@@ -18,16 +18,15 @@ came back duplicated. It is now stored once.
 
 **"Deploying Tents" stuck on screen (multiplayer).** If another player dropped an item into your tent while you
 were joining, one of your own saved items was skipped: it vanished from the tent and the message never cleared.
-Fixed in the code; not yet confirmed in normal play. See [v1.3 goals](v1.3-goals.md#the-deploying-tents-message).
+It now clears. See [v1.3 goals](v1.3-goals.md#the-deploying-tents-message).
 
 **Infinite or over-capacity ammo.** Reloading counted the rounds already in the magazine twice when an ammo item
 couldn't fill it, so repeated reloads made ammo. The shotgun also kept loading shells from an empty ammo item.
-Both are fixed in the code. Reports about reloading in a vehicle with a gun drawn, or reloading and then pressing
+Both are fixed. Reports about reloading in a vehicle with a gun drawn, or reloading and then pressing
 Back, go through the same reload.
 
 **Invisible axe swing.** Swinging the axe or punching just after you started to sprint showed no first-person
-swing, though the hit still landed. The swing now plays during the sprint blend too. Not yet confirmed in normal
-play.
+swing, though the hit still landed. The swing now plays during the sprint blend too.
 
 **Shadow circle at low sun.** With the sun low, a sharp circle of lit ground appeared around the player, because
 the shadows cut off hills and trees too far towards the sun. The shadows now include them.
