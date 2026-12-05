@@ -1,0 +1,7 @@
+<Project>
+  <!-- Build options for FNA, picked up through FNA's own FNA.Settings.props hook ($(SolutionDir)FNA.Settings.props).
+       Xbox 360 content paths are case-insensitive; FNA's case-sensitivity fallback lets them resolve on Linux. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);CASE_SENSITIVITY_HACK</DefineConstants>
+  </PropertyGroup>
+</Project>

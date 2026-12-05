@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/external/" />
+  <Folder Name="/external/FNA/">
+    <Project Path="external/FNA/FNA.Core.csproj" />
+  </Folder>
+</Solution>
