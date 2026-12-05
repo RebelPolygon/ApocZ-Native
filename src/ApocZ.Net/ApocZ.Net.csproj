@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The XNA 4.0 networking and gamer-services API the game uses, written from scratch for ApocZ-Native, with LAN play
+       over plain TCP and UDP. The relinker points the game's Microsoft.Xna.Framework.Net / .GamerServices references
+       here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ApocZ.Net</AssemblyName>
+    <RootNamespace>ApocZ.Net</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../external/FNA/FNA.Core.csproj" />
+  </ItemGroup>
+</Project>

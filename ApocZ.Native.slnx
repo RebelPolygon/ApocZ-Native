@@ -3,4 +3,7 @@
   <Folder Name="/external/FNA/">
     <Project Path="external/FNA/FNA.Core.csproj" />
   </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ApocZ.Net/ApocZ.Net.csproj" />
+  </Folder>
 </Solution>
