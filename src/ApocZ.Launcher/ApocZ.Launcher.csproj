@@ -8,6 +8,7 @@
     <RollForward>Major</RollForward>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <TieredPGO>true</TieredPGO>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>   <!-- SetupScreen reads SDL drop events -->
     <!-- No culture data (ICU): the game formats and parses as on the Xbox, and a portable build doesn't depend on the
          system having libicu. -->
     <InvariantGlobalization>true</InvariantGlobalization>

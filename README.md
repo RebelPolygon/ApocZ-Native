@@ -41,14 +41,11 @@ copy the file from the same folder.
 ### 2. Install and play
 
 Download ApocZ Native from the [Releases](../../releases) page (a portable .zip for Windows or Linux),
-unpack it anywhere, then:
+unpack it to a folder you own (on Windows, not Program Files), and start `ApocZ-Native` (`ApocZ-Native.exe` on
+Windows). The first time, it asks for your game file: drop it onto the window, or press Enter to pick it. It
+converts your copy once, then starts the game.
 
-```bash
-./ApocZ-Native install /path/to/ApocZ    # once: converts your copy
-./ApocZ-Native                           # play
-```
-
-On Windows, run `ApocZ-Native.exe` the same way from a terminal in the unpacked folder.
+From a terminal, the same install is `./ApocZ-Native install /path/to/ApocZ`.
 
 ## What's different
 

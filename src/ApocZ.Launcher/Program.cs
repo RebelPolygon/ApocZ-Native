@@ -9,6 +9,7 @@ static class Program
     static int Main(string[] args)
     {
         string baseDir = AppContext.BaseDirectory;
+        if (args.Length == 0) WindowsConsole.DetachIfOwn();
 
         if (args.Length >= 1 && args[0] == "install")
         {
@@ -115,6 +116,15 @@ static class Program
 
         if (!GameInstaller.IsInstalled(baseDir))
         {
+            // First run: ask for the game file in a window, install it, then start the game in a fresh process.
+            switch (SetupScreen.Run(baseDir))
+            {
+                case SetupScreen.Result.Installed:
+                    using (var next = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, args) { UseShellExecute = false }))
+                        return 0;
+                case SetupScreen.Result.Closed:
+                    return 0;
+            }
             Console.Error.WriteLine("""
                 ApocZ is not installed yet.
                 This runtime contains no game data; it needs your own copy of the Xbox 360 XBLIG package.

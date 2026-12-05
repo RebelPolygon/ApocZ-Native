@@ -63,6 +63,10 @@ dist/ApocZ-Native install /path/to/ApocZ    # the package, or a folder extracted
 dist/ApocZ-Native
 ```
 
+Run with nothing installed, `ApocZ-Native` opens the first-run screen instead (`SetupScreen.cs`): a plain SDL
+window that takes the game file by drag-and-drop or the system's file dialog, installs it (logging to
+`install.log`) and starts the game in a fresh process.
+
 ## Developer commands
 
 ```bash
@@ -92,6 +96,7 @@ Times are in seconds after the start of the run unless noted. Paths should be ab
 | `SDL_AUDIO_DRIVER=dummy` | Mute |
 | `SDL_VIDEO_DRIVER=offscreen` | No window; pair with scripted input |
 | `SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0x0000/0x0000` | Ignore real controllers |
+| `APOCZ_SETUP_DROP=path` | First-run screen: act as if this file were dropped on it, after 2 s |
 | `APOCZ_TRACE_EXCEPTIONS=1` | Print every exception when thrown, caught or not |
 | `APOCZ_TRACE_DISPOSE=1` | Stack trace whenever an effect is disposed |
 | `APOCZ_TRACE_NAN=1` | Log NaN effect parameters as they are replaced |
