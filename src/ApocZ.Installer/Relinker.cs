@@ -90,6 +90,7 @@ public sealed partial class Relinker
         PatchSettingsEntries(module);
         PatchTents(module);
         PatchTentDeploy(module);
+        PatchTentMigration(module); // Relinker.TentMigration.cs
         PatchMultiplayerLabel(module);
         PatchJoinDownload(module);
         PatchRemoteMotion(module);

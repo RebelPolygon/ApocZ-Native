@@ -185,6 +185,9 @@ in [rendering.md](rendering.md).
 | `APOCZ_NET_PLAIN=1` | No batching, routing, compression or smoothing |
 | `APOCZ_NET_ROUND=0` | Send join-download zombie positions exactly |
 | `APOCZ_PRIVATE=code` | With `APOCZ_NET_AUTO=host`: host privately with this code; otherwise know it |
+| `APOCZ_PLACE_TENT=s` | With `APOCZ_NET_AUTO`: put up a tent that long after joining |
+| `APOCZ_TRACE_TENTS=1` | Every 3 s: the tent re-deploy check's state |
+| `APOCZ_TEST_LOSE_TENT=1` | On becoming host, delete this player's own tents, to test the re-deploy |
 
 `APOCZ_NET_PORT` replaces the first free port in 31416–31431. `APOCZ_JOIN` works like **Add Address**, for one
 run.

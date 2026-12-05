@@ -348,6 +348,13 @@ relinker and `ApocZ.Compat`:
 - **Tent deploy.** If another player dropped an item into your tent while yours were being deployed, the
   original skipped one of your own items, which vanished and left "Deploying Tents" on screen. Items the host
   has already confirmed are now skipped instead (`TentLimits.Deploy`). See [v1.3 goals](v1.3-goals.md).
+- **Tents through host changes** (`TentMigration`, `Relinker.TentMigration.cs`). Every world item received raises
+  the item-id counter to at least its id, and a machine that becomes host adds a margin of 512, so the new host
+  never gives out an id already in use. "Reset your world" marks the player as syncing, and the tent save is refused
+  until the saved lists are loaded again. Removing a saved tent also needs its kind and place to match. After any
+  player leaves, once the migration overlay is over, each machine checks its own saved tents and contents against
+  the world: present ones keep their ids, late confirmations are claimed, missing ones are deployed again (and a
+  second pass follows 5 s later). A download that starts again first removes that player's tents on the host.
 - **A faster join download** (`Relinker.Network.cs`). The host sends 8 world items a tick instead of 2, and a
   zombie batch every other tick instead of once a second: about 240 items and 500 zombies a second. "Syncing With
   Server" takes a few seconds instead of about 80.

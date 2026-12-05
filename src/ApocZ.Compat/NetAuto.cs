@@ -98,6 +98,7 @@ static class NetAuto
     {
         if (KillTimes.Count > 0) KillOnCue();
         if (Mode == null) return 0;
+        if (PlaceTentAfter > 0 && _done && !_placedTent && Clock.Elapsed.TotalSeconds - _inWorldSince > PlaceTentAfter) PlaceTent();
         if (!_done && Network?.GetField("networkSession", Any)?.GetValue(null) != null)
         {
             _done = true;
@@ -277,6 +278,37 @@ static class NetAuto
             Console.Error.WriteLine($"[auto] killed {killed} zombies near the player");
         }
         catch (Exception e) { Console.Error.WriteLine("[auto] kill failed: " + (e.InnerException ?? e).Message); }
+    }
+
+    // ---- APOCZ_PLACE_TENT=seconds (with APOCZ_NET_AUTO): put up a tent where the player stands, as the game does with
+    // a tent kit (InventoryCls.UseItem): into the player's tent save, then dropped into the world through the host. ----
+
+    static readonly double PlaceTentAfter = double.TryParse(Environment.GetEnvironmentVariable("APOCZ_PLACE_TENT"),
+        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double pt) ? pt : 0;
+    static bool _placedTent;
+
+    static void PlaceTent()
+    {
+        _placedTent = true;
+        try
+        {
+            var engine = AppDomain.CurrentDomain.GetAssemblies().First(a => a.GetName().Name == "EGEngine");
+            var me = LocalPlayer(engine);
+            var item = Activator.CreateInstance(engine.GetType("EGEngine.ItemCls")!)!;
+            var it = item.GetType();
+            it.GetField("uid", Any)!.SetValue(item, (ushort)engine.GetType("EGEngine.WorldItemsCls")!.GetProperty("UniqueId", Any)!.GetValue(null)!);
+            it.GetField("desc", Any)!.SetValue(item, (ushort)1025);
+            var pos = (Vector3)me.GetType().GetField("vecPosition", Any)!.GetValue(me)! - new Vector3(0, 66, 0);
+            it.GetField("pos", Any)!.SetValue(item, pos);
+            var session = engine.GetType("EGEngine.EGENetWorkNext")!.GetField("networkSession", Any)!.GetValue(null)!;
+            var local = ((System.Collections.IList)session.GetType().GetProperty("LocalGamers")!.GetValue(session)!)[0]!;
+            it.GetField("ownerNetId", Any)!.SetValue(item, (byte)local.GetType().GetProperty("Id")!.GetValue(local)!);
+            engine.GetType("EGEngine.ApocZSaveDataCls")!.GetMethod("AddTentOrContents", Any)!.Invoke(null, [item]);
+            var world = engine.GetType("EGEngine.AIBase")!.GetField("AllWorldItems", Any)!.GetValue(null)!;
+            world.GetType().GetMethod("DropItemInworld", Any)!.Invoke(world, [pos, item]);
+            Console.Error.WriteLine($"[auto] put up a tent at {pos}");
+        }
+        catch (Exception e) { Console.Error.WriteLine("[auto] couldn't put up a tent: " + (e.InnerException ?? e).Message); }
     }
 
     // ---- APOCZ_GO_TO_ZOMBIE=1 (join): once the download is done, stand next to the nearest zombie, facing it ---------

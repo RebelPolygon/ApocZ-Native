@@ -40,6 +40,10 @@ keeps the original.
 **No brightness setting.** Nights could be too dark to see. The game had a brightness value, on a menu it never
 showed; ApocZ Native's Settings screen sets it (**Settings → Graphics → Brightness**).
 
+**Tents lost when the host changed (multiplayer).** Tents dropped when the session moved to a new host, reset when
+the host left, or vanished from the save later. Tents now survive host changes; see
+[v1.3 goals](v1.3-goals.md#tent-spawning).
+
 **Camera flying in when entering a vehicle.** In single-player, the camera swept in from wherever it last was,
 often from under or across the map, for about a second. It now starts behind the vehicle, as it always did online.
 
@@ -89,8 +93,6 @@ matters only in multiplayer). Not fixed.
 These were reported on Xbox Live. ApocZ Native has no fix for them yet, and whether each still happens in LAN
 play hasn't been checked.
 
-- **Tents not spawning with the player.** Tents dropped when the session moved to a new host, or reset when the
-  host left. Keeping tents through host changes is being worked on.
 - **Host migration regenerating the world.** Changing host could rebuild the world from scratch.
 - **Desync.** Players popping in and out, zombies standing idle, loot floating in the air.
 - **Vehicle state not shared.** Wheels, fuel and tyres could differ between players: the player who fitted a
