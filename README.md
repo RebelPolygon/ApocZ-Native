@@ -61,12 +61,13 @@ original look, frame rate and behaviour. On top of that:
 - **Multiplayer again.** Xbox Live is gone; ApocZ Native brings back LAN play, with joining by address,
   private sessions, host migration, text chat and vicinity voice chat ([multiplayer](docs/multiplayer.md)).
 - **Fixes**, including those promised for the never-released v1.3: character saves, tent limits and
-  the save corruption behind "Code 4", tents kept through host changes, the vehicle teleport, infinite ammo and
-  more
+  the save corruption behind "Code 4", saves that recover from damage, tents kept through host changes, the
+  vehicle teleport, infinite ammo and more
   ([v1.3](docs/v1.3-goals.md), [known issues](docs/known-original-issues.md)).
 
 Settings are in `settings.json` (`~/.config/ApocZ-Native/` on Linux, `%APPDATA%\ApocZ-Native\` on
-Windows); saves in `~/.local/share/ApocZ-Native/` or `Documents\SavedGames\ApocZ-Native\`.
+Windows); saves in `~/.local/share/ApocZ-Native/` or `Documents\SavedGames\ApocZ-Native\`. Each save keeps the
+one before it as a backup (`.bak`), which loads in its place if the save is damaged.
 
 ## Roadmap
 

@@ -43,6 +43,13 @@ showed; ApocZ Native's Settings screen sets it (**Settings → Graphics → Brig
 the host left, or vanished from the save later. Tents now survive host changes; see
 [v1.3 goals](v1.3-goals.md#tent-spawning).
 
+**Characters lost to a damaged save.** A save cut short or garbled loaded as a fresh character at a new spawn
+point, losing position, stats and tents without a word; the game empties the file before writing it, so a crash or
+power cut at that moment was enough. One unknown item in the inventory stopped the load there, dropping every item
+after it, with the raw error on screen. ApocZ Native writes each save to a temporary file first and keeps the
+previous save as a backup (`.bak`, next to it). A damaged save loads its backup instead, and a damaged item is
+removed on its own, so the rest of the inventory and tents still load; either way the game says so.
+
 **Camera flying in when entering a vehicle.** In single-player, the camera swept in from wherever it last was,
 often from under or across the map, for about a second. It now starts behind the vehicle, as it always did online.
 
@@ -66,8 +73,7 @@ rate with smooth interpolation, 3D resolution, draw distance and shadow quality.
 ## Still open (single-player)
 
 **Other "Code 4" crashes.** Besides tents, players hit "Code 4" with only 3 tents, after slipping into a building
-with a lot stored in tents, while driving, and after the "modified save data" warning. ApocZ Native doesn't yet
-recover from a damaged save.
+with a lot stored in tents, while driving, and after the "modified save data" warning. The causes aren't known.
 
 **Status or inventory lost, or respawning without cause.** Listed as fixed in v1.2, but still reported afterwards.
 Not fixed.

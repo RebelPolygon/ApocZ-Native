@@ -100,6 +100,8 @@ Times are in seconds after the start of the run unless noted. Paths should be ab
 | `SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0x0000/0x0000` | Ignore real controllers |
 | `APOCZ_SETUP_DROP=path` | First-run screen: act as if this file were dropped on it, after 2 s |
 | `APOCZ_TRACE_EXCEPTIONS=1` | Print every exception when thrown, caught or not |
+| `APOCZ_TRACE_SAVES=1` | Log every save written and loaded, and what was repaired |
+| `APOCZ_TEST_DAMAGE_TENT=1` | Garble the first saved tent as it loads, to test the repair |
 | `APOCZ_TRACE_DISPOSE=1` | Stack trace whenever an effect is disposed |
 | `APOCZ_TRACE_NAN=1` | Log NaN effect parameters as they are replaced |
 | `APOCZ_TRACE_INPUT=1` | Log input mode changes, button pulses, clicks, melee swings |

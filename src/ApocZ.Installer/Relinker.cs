@@ -580,6 +580,11 @@ public sealed partial class Relinker
         ("EGEngine.MenuMgr", "Draw", 0, "ApocZ.Compat.MenuSync", "Draw"),
         ("EGEngine.PlayerBase", "DrawMenuPlayer", 1, "ApocZ.Compat.MenuPose", "DrawPlayer"),
         ("EGEngine.Storage", "LoadPlayerInfo", 0, "ApocZ.Compat.ProfileHooks", "LoadCharacter"),
+        // Saves that survive damage (ApocZ.Compat.SaveRecovery): writes replace the file in one step and keep a backup;
+        // loads fall back to the backup and remove damaged items.
+        ("Microsoft.Xna.Framework.Storage.StorageContainer", "CreateFile", 1, "ApocZ.Compat.SaveRecovery", "CreateFile"),
+        ("Microsoft.Xna.Framework.Storage.StorageContainer", "OpenFile", 2, "ApocZ.Compat.SaveRecovery", "OpenFile"),
+        ("EGEngine.DataEncoder", "LoadData", 1, "ApocZ.Compat.SaveRecovery", "Decode"),
     ];
 
     void PatchCalls(ModuleDefinition module)
