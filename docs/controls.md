@@ -99,7 +99,7 @@ This covers the main menu, the pause menu and their sub-menus.
 | Choose | Left click, Enter or Space | A |
 | Back | Right click, Esc or Backspace | B |
 
-On the main menu, clicking **www.ApocZ.com** (bottom left) opens an archived copy of the game's old website
+On the main menu, clicking **[www.ApocZ.com](https://web.archive.org/web/20160422064046/http://www.apocz.com/)** (bottom left) opens an archived copy of the game's old website
 in your browser.
 
 ### Set Character
