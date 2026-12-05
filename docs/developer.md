@@ -179,6 +179,7 @@ in [rendering.md](rendering.md).
 | `APOCZ_NET_AUTO=host` | Create a session from the title screen |
 | `APOCZ_NET_AUTO=join` | Join the first session listed |
 | `APOCZ_NET_AUTO=bot` | Host, walk in circles, visit each joiner, answer chat |
+| `APOCZ_BOT_RETURN=units` | With `bot`: how far a joiner can get before the bot comes back (default 4000) |
 | `APOCZ_NET_AUTO=spectate` | Host and stand near each joiner |
 | `APOCZ_NET_AUTO=browse` | Stop in the Multiplayer menu |
 | `APOCZ_JOIN=host[:port],...` | Extra addresses to search this run |
@@ -191,6 +192,7 @@ in [rendering.md](rendering.md).
 | `APOCZ_TRACE_TENTS=1` | Every 3 s: the tent re-deploy check's state |
 | `APOCZ_TEST_LOSE_TENT=1` | On becoming host, delete this player's own tents, to test the re-deploy |
 | `APOCZ_VOICE_TEST=tone` | Voice chat sends a test tone (1 s on, 1 s off) instead of the microphone |
+| `APOCZ_VOICE_TEST=file.wav` | Voice chat loops a 16-bit WAV file instead of the microphone |
 | `APOCZ_TRACE_VOICE=1` | Every 5 s: voice frames sent, received, played, and each talker's level |
 
 `APOCZ_NET_PORT` replaces the first free port in 31416–31431. `APOCZ_JOIN` works like **Add Address**, for one

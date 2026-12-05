@@ -48,11 +48,26 @@ public static class VoiceChat
     static int _captured;
     static IOpusEncoder? _modern, _classic;
     static readonly byte[] Encoded = new byte[1500];
-    static readonly string? TestSignal = Environment.GetEnvironmentVariable("APOCZ_VOICE_TEST");   // "tone": a test tone instead of the microphone
+    // Developer aid: APOCZ_VOICE_TEST=tone sends a test tone instead of the microphone; =path.wav loops that file.
+    static readonly string? TestSignal = Environment.GetEnvironmentVariable("APOCZ_VOICE_TEST");
+    static readonly short[]? TestFile = TestSignal is { } t && t != "tone" ? LoadWav(t) : null;
     static double _testPhase;
     static long _testSamples;
 
+    /// <summary>Speech this loud or louder shows the speaker icon: about -38 dBFS, the voice activation threshold.
+    /// Only the icon uses it; quieter push-to-talk audio is still sent.</summary>
+    const double Audible = 0.0125;
+    static long _audibleUntil;
+
     public static bool Talking => _talking;
+
+    /// <summary>Root mean square of a frame, 0 to 1.</summary>
+    static double Level(ReadOnlySpan<short> frame)
+    {
+        double sum = 0;
+        foreach (var s in frame) sum += s * (double)s;
+        return frame.Length == 0 ? 0 : Math.Sqrt(sum / frame.Length) / 32768;
+    }
 
     /// <summary>Main thread, once a frame (FrameSync.EndFrame).</summary>
     public static void Frame(Game game)
@@ -99,6 +114,7 @@ public static class VoiceChat
             long due = (long)(Clock.Elapsed.TotalSeconds * Rate) - _testSamples;
             for (; due > 0 && _captured < Captured.Length; due--, _testSamples++)
             {
+                if (TestFile is { Length: > 0 } file) { Captured[_captured++] = file[_testSamples % file.Length]; continue; }
                 bool on = _testSamples / Rate % 2 == 0;   // a second of tone, a second of silence
                 Captured[_captured++] = on ? (short)(8000 * Math.Sin(_testPhase += 2 * Math.PI * 440 / Rate)) : (short)0;
             }
@@ -120,7 +136,11 @@ public static class VoiceChat
             var frame = Captured.AsSpan(offset, FrameSamples);
             bool send = a.VoiceChat == Mode.PushToTalk ? pushed : Gate(frame);
             _talking = send;
-            if (send) Send(frame, a.VoiceQuality);
+            if (send)
+            {
+                Send(frame, a.VoiceQuality);
+                if (Level(frame) > Audible) _audibleUntil = Environment.TickCount64 + 300;
+            }
         }
         if (offset > 0) { Array.Copy(Captured, offset, Captured, 0, _captured - offset); _captured -= offset; }
         if (a.VoiceChat == Mode.PushToTalk && !pushed) _talking = false;
@@ -129,10 +149,7 @@ public static class VoiceChat
     /// <summary>Voice activation: open while the frame is louder than about -38 dBFS, and for 400 ms after.</summary>
     static bool Gate(ReadOnlySpan<short> frame)
     {
-        double sum = 0;
-        foreach (var s in frame) sum += s * (double)s;
-        double rms = Math.Sqrt(sum / frame.Length) / 32768;
-        if (rms > 0.0125) _voiceUntil = Environment.TickCount64 + 400;
+        if (Level(frame) > Audible) _voiceUntil = Environment.TickCount64 + 400;
         return Environment.TickCount64 < _voiceUntil;
     }
 
@@ -193,7 +210,7 @@ public static class VoiceChat
         public string Name = "";
         public IOpusDecoder? Decoder;
         public DynamicSoundEffectInstance? Sound;
-        public long LastHeard, LastSight;
+        public long LastHeard, LastSight, AudibleUntil;
         public bool Occluded, Started;
         public float Low;                                   // one-pole low-pass state (muffling)
         public readonly float[] Echo = new float[Rate / 10];   // 100 ms delay line
@@ -214,7 +231,9 @@ public static class VoiceChat
             if (!Talkers.TryGetValue(frame.Sender, out var t)) Talkers[frame.Sender] = t = new Talker { Id = frame.Sender };
             t.LastHeard = now;
             int samples = Decode(t, frame.Data);
-            if (samples > 0) Play(t, samples);
+            if (samples <= 0) continue;
+            if (Level(Decoded.AsSpan(0, samples)) > Audible) t.AudibleUntil = now + 300;
+            Play(t, samples);
         }
         // Place every talker heard recently; release the ones gone quiet for a while.
         foreach (var t in Talkers.Values.ToList())
@@ -376,23 +395,118 @@ public static class VoiceChat
 
     static SpriteBatch? _batch;
 
+    static Texture2D? _speaker;
+
+    /// <summary>A speaker icon at the bottom left while you are audibly talking, and one beside the name of each
+    /// player you can hear talking, as on the Xbox 360.</summary>
     public static void Draw(Game game)
     {
         if (!Hud.Shown() || ApocZ.Net.Voice.LocalId == 0) return;
         long now = Environment.TickCount64;
-        var speaking = Talkers.Values.Where(t => now - t.LastHeard < 300 && t.Sound is { Volume: > 0.01f }).Select(t => t.Name).ToList();
-        if (speaking.Count == 0 && !_talking) return;
+        bool me = _talking && now < _audibleUntil;
+        var speaking = Talkers.Values.Where(t => now < t.AudibleUntil && t.Sound is { Volume: > 0.01f }).Select(t => t.Name).ToList();
+        if (speaking.Count == 0 && !me) return;
         if (EngineFields.Type("EGEngine.Menu")?.GetField("defaultFont", Any)?.GetValue(null) is not SpriteFont font) return;
         var device = game.GraphicsDevice;
         _batch ??= new SpriteBatch(device);
+        _speaker ??= SpeakerIcon(device);
         var viewport = device.Viewport;
         device.Viewport = VirtualScreen.UiViewport(device);
         _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null, VirtualScreen.UiTransform);
         float y = 440;
-        if (_talking) { _batch.DrawString(font, "Talking", new Vector2(120, y), Color.Gold, 0, Vector2.Zero, 0.75f, SpriteEffects.None, 0); y -= 24; }
-        foreach (var name in speaking) { _batch.DrawString(font, name, new Vector2(120, y), Color.LightGray, 0, Vector2.Zero, 0.75f, SpriteEffects.None, 0); y -= 24; }
+        var shadow = new Color(0, 0, 0, 160);
+        void Icon(Color c)
+        {
+            _batch.Draw(_speaker, new Rectangle(122, (int)y, 28, 28), shadow);   // a soft shadow, readable on bright ground
+            _batch.Draw(_speaker, new Rectangle(120, (int)y - 2, 28, 28), c);
+        }
+        if (me) { Icon(Color.Gold); y -= 28; }
+        foreach (var name in speaking)
+        {
+            Icon(Color.LightGray);
+            _batch.DrawString(font, name, new Vector2(156, y + 2), shadow, 0, Vector2.Zero, 0.75f, SpriteEffects.None, 0);
+            _batch.DrawString(font, name, new Vector2(154, y), Color.LightGray, 0, Vector2.Zero, 0.75f, SpriteEffects.None, 0);
+            y -= 28;
+        }
         _batch.End();
         device.Viewport = viewport;
+    }
+
+    /// <summary>A white speaker with two sound waves, 64 pixels square, drawn here (no game art), tinted when drawn.</summary>
+    static Texture2D SpeakerIcon(GraphicsDevice device)
+    {
+        const int N = 64, S = 4;   // 4x4 samples per pixel for smooth edges
+        bool Inside(float x, float y)
+        {
+            float dy = Math.Abs(y - 32);
+            if (x >= 8 && x <= 20 && dy <= 9) return true;                       // the box
+            if (x >= 20 && x <= 34 && dy <= 9 + (x - 20) * 1.1f) return true;     // the cone
+            float dx = x - 30, r = MathF.Sqrt(dx * dx + dy * dy);
+            bool ahead = dx > 0 && dy < dx * 1.1f;                               // within about 48 degrees of straight ahead
+            return ahead && (r is >= 13 and <= 18 || r is >= 23 and <= 28);     // the waves
+        }
+        var pixels = new Color[N * N];
+        for (int py = 0; py < N; py++)
+            for (int px = 0; px < N; px++)
+            {
+                int hits = 0;
+                for (int sy = 0; sy < S; sy++)
+                    for (int sx = 0; sx < S; sx++)
+                        if (Inside(px + (sx + 0.5f) / S, py + (sy + 0.5f) / S)) hits++;
+                pixels[py * N + px] = Color.White * (hits / (float)(S * S));
+            }
+        var texture = new Texture2D(device, N, N);
+        texture.SetData(pixels);
+        return texture;
+    }
+
+    /// <summary>A WAV file (16-bit PCM, any rate and channel count) as 48 kHz mono, for APOCZ_VOICE_TEST.</summary>
+    static short[]? LoadWav(string path)
+    {
+        try
+        {
+            using var r = new BinaryReader(File.OpenRead(path));
+            if (new string(r.ReadChars(4)) != "RIFF") throw new InvalidDataException("not a WAV file");
+            r.ReadInt32();
+            if (new string(r.ReadChars(4)) != "WAVE") throw new InvalidDataException("not a WAV file");
+            int channels = 0, rate = 0, bits = 0;
+            while (r.BaseStream.Position + 8 <= r.BaseStream.Length)
+            {
+                string id = new(r.ReadChars(4));
+                int size = r.ReadInt32();
+                long next = r.BaseStream.Position + size + (size & 1);
+                if (id == "fmt ")
+                {
+                    if (r.ReadInt16() != 1) throw new InvalidDataException("not PCM");
+                    channels = r.ReadInt16(); rate = r.ReadInt32(); r.ReadInt32(); r.ReadInt16(); bits = r.ReadInt16();
+                    if (bits != 16) throw new InvalidDataException("not 16-bit");
+                }
+                else if (id == "data" && channels > 0)
+                {
+                    int frames = size / 2 / channels;
+                    var mono = new float[frames];
+                    for (int i = 0; i < frames; i++)
+                    {
+                        float sum = 0;
+                        for (int c = 0; c < channels; c++) sum += r.ReadInt16();
+                        mono[i] = sum / channels;
+                    }
+                    int count = (int)((long)frames * Rate / rate);
+                    var result = new short[count];
+                    for (int i = 0; i < count; i++)
+                    {
+                        double at = (double)i * rate / Rate;
+                        int i0 = Math.Min((int)at, frames - 1), i1 = Math.Min(i0 + 1, frames - 1);
+                        result[i] = (short)Math.Clamp(mono[i0] + (mono[i1] - mono[i0]) * (at - i0), short.MinValue, short.MaxValue);
+                    }
+                    Console.Error.WriteLine($"[voice] test signal: {path} ({count / (double)Rate:0.0} s, looped)");
+                    return result;
+                }
+                r.BaseStream.Position = next;
+            }
+            throw new InvalidDataException("no audio data");
+        }
+        catch (Exception e) { Console.Error.WriteLine($"[voice] can't use {path} as the test signal: {e.Message}"); return null; }
     }
 
     static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();

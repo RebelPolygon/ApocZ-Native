@@ -367,6 +367,9 @@ static class NetAuto
     // ---- bot ----------------------------------------------------------------------------------------------------
 
     static double _inWorldSince, _nextLook;
+    // APOCZ_BOT_RETURN=units: how far a player can get before the bot comes back to them (default 4000, about 40 m).
+    static readonly float BotReturn = float.TryParse(Environment.GetEnvironmentVariable("APOCZ_BOT_RETURN"),
+        System.Globalization.CultureInfo.InvariantCulture, out var units) ? units : 4000;
     static readonly HashSet<string> Visited = [];
 
     /// <summary>The bot's sticks: forward and turning right, so it walks in a circle (once it has been in the world a
@@ -395,7 +398,7 @@ static class NetAuto
                 if (them.X * them.X + them.Z * them.Z < 1) continue;   // not spawned yet (still at the origin)
                 var mine = (Vector3)position.GetValue(me)!;
                 bool first = Visited.Add(gamer.Gamertag);
-                if (!first && Vector3.DistanceSquared(them, mine) < 4000f * 4000f) continue;
+                if (!first && Vector3.DistanceSquared(them, mine) < BotReturn * BotReturn) continue;
                 if (Mode == "spectate")
                 {
                     // Stand ~12 m off to the side, looking at them.

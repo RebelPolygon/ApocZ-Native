@@ -70,8 +70,9 @@ clan) hear each other anywhere on the map.
 - **Quality:** **Settings → Audio → Voice Quality** sets what you send: **Modern** (the default, clear speech at
   about 32 kbit/s), **Classic** (about 8 kbit/s, like an Xbox 360 headset) or **Uncompressed** (about 770 kbit/s,
   for a local network).
-- **On screen:** while someone talks, their name shows at the bottom left; "Talking" shows while you do (both hide
-  with the HUD).
+- **On screen:** a speaker icon at the bottom left shows while you can be heard (gold), and beside the name of each
+  player you hear talking. It appears only for speech loud enough to hear, so a held talk button with silence shows
+  nothing, though quieter speech is still sent. The icons hide with the HUD.
 
 Your microphone is the system's default recording device.
 
