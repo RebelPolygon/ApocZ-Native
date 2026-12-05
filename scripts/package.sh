@@ -3,10 +3,11 @@
 #   ApocZ-Native-<version>-windows-x64.zip and ApocZ-Native-<version>-linux-x64.zip
 # Each is self-contained (.NET included) and carries FNA's prebuilt native libraries (fnalibs), so players need
 # nothing installed. Put the fnalibs first: x64 DLLs in build/native/win-x64 (not D3D12/), lib64 in build/native/linux-x64.
-# Run scripts/build-shaders.sh first. Usage: scripts/package.sh [version]   (default: the date, e.g. 2026.12.04)
+# Run scripts/build-shaders.sh first. Usage: scripts/package.sh [version]
+# (default: the tag on the current commit, e.g. v1.3, or else the date, e.g. 2026.12.04)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-$(date +%Y.%m.%d)}"
+VERSION="${1:-$(git -C "$ROOT" describe --tags --exact-match 2>/dev/null || date +%Y.%m.%d)}"
 # Every file in the zips gets this time (the last commit's, or SOURCE_DATE_EPOCH), not the build machine's clock.
 EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || date +%s)}"
 OUT="$ROOT/build/package"

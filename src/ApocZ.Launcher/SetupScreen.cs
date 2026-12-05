@@ -165,6 +165,9 @@ static class SetupScreen
                     Lines(r, 300, 140, 140, 140, "Details are in install.log, next to ApocZ Native.");
                 }
                 Lines(r, 330, 110, 110, 110, "Esc quits.");
+                string version = "v" + ApocZ.Compat.Release.Version;
+                SDL_SetRenderDrawColor(r, 80, 80, 80, 255);
+                SDL_RenderDebugText(r, W - 8 - version.Length * 8, H - 14, version);
                 break;
             case State.Installing:
                 Lines(r, 80, 255, 255, 255, "Installing" + new string('.', (int)(Environment.TickCount64 / 400 % 4)));

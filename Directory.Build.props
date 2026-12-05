@@ -4,4 +4,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
+  <!-- The release version, shown in Settings, on the first-run screen and in crash.log. Only ApocZ Native's own
+       projects carry it; FNA keeps its own. -->
+  <PropertyGroup Condition="$([MSBuild]::MakeRelative($(MSBuildThisFileDirectory), $(MSBuildProjectDirectory)).Replace('\', '/').StartsWith('src/'))">
+    <Version>1.3.0</Version>
+    <InformationalVersion>1.3 community release</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
 </Project>

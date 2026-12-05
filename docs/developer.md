@@ -44,7 +44,9 @@ own libraries without it.
 ### Release zips
 
 `scripts/package.sh [version]` builds the two portable release zips into `build/package/`:
-`ApocZ-Native-<version>-windows-x64.zip` and `ApocZ-Native-<version>-linux-x64.zip`. Each is self-contained (.NET
+`ApocZ-Native-<version>-windows-x64.zip` and `ApocZ-Native-<version>-linux-x64.zip`. The version defaults to the
+tag on the current commit (such as `v1.3`), or else the date. The version the game shows (in Settings, on the
+first-run screen and in `crash.log`) is set once, in `Directory.Build.props`. Each is self-contained (.NET
 included), carries FNA's prebuilt native libraries and the licences of everything bundled (`licenses/`), and needs
 nothing installed beyond a graphics driver. Put the fnalibs in place first: the `x64` DLLs (not `D3D12`) in
 `build/native/win-x64/`, and `lib64` in `build/native/linux-x64/`. The Linux libraries are built against glibc 2.31,

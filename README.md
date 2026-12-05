@@ -70,8 +70,7 @@ Windows); saves in `~/.local/share/ApocZ-Native/` or `Documents\SavedGames\ApocZ
 
 ## Roadmap
 
-- **Next:** the first release (portable Windows and Linux builds), after testing on real Windows and across
-  real networks.
+- **Next:** testing on real Windows PCs and across real networks.
 - **Later:** save loading that recovers from bad data, rebindable keys, internet play without port
   forwarding, an optional dedicated server.
 

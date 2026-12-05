@@ -386,6 +386,7 @@ public static partial class PcInput
         Prompt("aButton", "Change");
         Prompt("bButton", "Back");
         Prompt("dPad", "Navigate");
+        Text(Release.Name, 1240 - Width(Release.Name, 0.6f), 688, new Color(90, 90, 90), 0.6f);
 
         batch.End();
         device.Viewport = viewport;

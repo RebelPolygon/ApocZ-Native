@@ -15,7 +15,7 @@ static class CrashLog
         var original = engine.GetType("EGEngine.EndGameEngine")?.GetField("ThreadExceptionArgument", BindingFlags.Public | BindingFlags.Static);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
-            var report = $"ApocZ-Native crash, {DateTimeOffset.Now:u}\n\n" +
+            var report = $"{ApocZ.Compat.Release.Name} crash, {DateTimeOffset.Now:u}\n\n" +
                          $"Engine's original error (EndGameEngine.ThreadExceptionArgument):\n{original?.GetValue(null) ?? "(none recorded)"}\n\n" +
                          $"Unhandled exception that ended the process:\n{e.ExceptionObject}\n" +
                          (e.ExceptionObject is Exception ex ? ApocZ.Compat.GameHooks.IlOffsets(ex) : "");
