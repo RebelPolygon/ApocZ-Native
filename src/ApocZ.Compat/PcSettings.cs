@@ -293,6 +293,7 @@ public static partial class PcInput
 
     const float TabY = 150, RowTop = 230, RowHeight = 54, LabelX = 250, ArrowLeftX = 690, ValueCenterX = 860, ArrowRightX = 1030;
     const float TabWidth = 230;
+    const float CaptionY = 590;   // below the rows (the longest tab ends near 540), above the button prompts (640)
 
     static float RowY(int i) => RowTop + (i - TabStarts[TabOf(i)] - 1) * RowHeight;
 
@@ -369,8 +370,9 @@ public static partial class PcInput
                 Text("<", ArrowLeftX, y, Color.LightGray, scale);
                 Text(">", ArrowRightX, y, Color.LightGray, scale);
             }
-            if (selected && !row.IsEnabled && row.Note != null) Text(row.Note, ArrowRightX + 50 - Width(row.Note, 0.7f), y + 26, new Color(110, 110, 110), 0.7f);
-            else if (selected && row.Hint != null) Text(row.Hint, ArrowRightX + 50 - Width(row.Hint, 0.7f), y + 26, new Color(110, 110, 110), 0.7f);
+            // The selected row's note (why it's greyed out) or hint: on its own line, centred below all the rows.
+            if (selected && (!row.IsEnabled ? row.Note : row.Hint) is { } caption)
+                Text(caption, 640 - Width(caption, 0.8f) / 2, CaptionY, new Color(150, 150, 150), 0.8f);
         }
 
         // Button prompts, as the game draws them.
