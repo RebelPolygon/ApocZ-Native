@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The native runtime: installs the game from the user's package, then runs it on FNA. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ApocZ-Native</AssemblyName>
+    <RootNamespace>ApocZ.Launcher</RootNamespace>
+    <RollForward>Major</RollForward>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <!-- No culture data (ICU): the game formats and parses as on the Xbox, and a portable build doesn't depend on the
+         system having libicu. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../external/FNA/FNA.Core.csproj" />
+    <ProjectReference Include="../ApocZ.Net/ApocZ.Net.csproj" />
+    <ProjectReference Include="../ApocZ.Compat/ApocZ.Compat.csproj" />
+    <ProjectReference Include="../ApocZ.Installer/ApocZ.Installer.csproj" />
+  </ItemGroup>
+  <!-- Native FNA libraries, chosen by the platform being built for (dotnet publish -r win-x64 on Linux gets the
+       Windows ones):
+       - Windows: FNA's prebuilt fnalibs (x64 DLLs and the D3D12 folder) in build/native/win-x64.
+       - Linux release (-r linux-x64): fnalibs' lib64 (FNA3D, FAudio, SDL3, Theorafile; glibc 2.31) in
+         build/native/linux-x64, so the build needs nothing from the system.
+       - Linux development (scripts/build.sh): scripts/build-natives.sh's output in build/native/out, with the
+         system's SDL3. -->
+  <PropertyGroup>
+    <ForWindows Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier.StartsWith('win'))</ForWindows>
+    <ForWindows Condition="'$(RuntimeIdentifier)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</ForWindows>
+    <LinuxNatives>../../build/native/out</LinuxNatives>
+    <LinuxNatives Condition="'$(RuntimeIdentifier)' == 'linux-x64'">../../build/native/linux-x64</LinuxNatives>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ForWindows)' != 'true'">
+    <None Include="$(LinuxNatives)/*.so*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ForWindows)' == 'true'">
+    <None Include="../../build/native/win-x64/*.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="../../build/native/win-x64/D3D12/*" LinkBase="D3D12" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <!-- Replacement shaders, built by scripts/build-shaders.sh. -->
+  <ItemGroup>
+    <None Include="../../build/shaders/**/*" LinkBase="shaders" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

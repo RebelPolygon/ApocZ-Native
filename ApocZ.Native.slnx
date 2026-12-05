@@ -6,6 +6,7 @@
   <Folder Name="/src/">
     <Project Path="src/ApocZ.Compat/ApocZ.Compat.csproj" />
     <Project Path="src/ApocZ.Installer/ApocZ.Installer.csproj" />
+    <Project Path="src/ApocZ.Launcher/ApocZ.Launcher.csproj" />
     <Project Path="src/ApocZ.Net/ApocZ.Net.csproj" />
   </Folder>
   <Folder Name="/tools/">
