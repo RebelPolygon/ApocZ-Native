@@ -70,9 +70,12 @@ Windows); saves in `~/.local/share/ApocZ-Native/` or `Documents\SavedGames\ApocZ
 
 ## Roadmap
 
-- **Next:** testing on real Windows PCs and across real networks.
-- **Later:** save loading that recovers from bad data, rebindable keys, internet play without port
-  forwarding, an optional dedicated server.
+Possible future work, with no set timeline:
+
+- Bug fixes
+- Rebindable keys
+- Internet play without port forwarding
+- An optional dedicated server
 
 ## How it works
 
