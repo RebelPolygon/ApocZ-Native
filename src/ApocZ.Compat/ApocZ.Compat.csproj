@@ -8,4 +8,7 @@
     <ProjectReference Include="../../external/FNA/FNA.Core.csproj" />
     <ProjectReference Include="../ApocZ.Net/ApocZ.Net.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Concentus" Version="2.2.3" />
+  </ItemGroup>
 </Project>

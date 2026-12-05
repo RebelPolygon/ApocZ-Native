@@ -259,6 +259,22 @@ holds its code, so it is missing from other lists. **Hello** carries the same co
 and a member that becomes host keeps answering and refusing the same way. Messages from older copies, which end
 before the codes, read as "no codes".
 
+### Voice
+
+Vicinity voice chat (`ApocZ.Compat.VoiceChat`) sends 20 ms frames, unreliably, straight to every other member
+(`ApocZ.Net.Voice`): a UDP datagram of its own kind, `[u64 session][u8 sender Id][u16 sequence][frame]`, outside the
+game's messages. The frame's first byte says how it is encoded: 16-bit PCM at 48 kHz (Uncompressed), Opus at
+32 kbit/s full band (Modern), or Opus at 8 kbit/s narrow band (Classic), using Concentus, a C# port of Opus. Datagrams
+from outside the session or from non-members are dropped; received frames queue until the main thread plays them.
+
+Each talker gets its own stream (`DynamicSoundEffectInstance`), started once 60 ms are queued to ride out jitter.
+Everything positional is done on the samples and the stream's volume and pan, so FNA stays unmodified:
+- full volume within 1000 units, linearly down to silence at 9144 (100 yards);
+- a floor of 0.7 for party members (`ClanCls.IsInClan`), and silence for a talker whose player can't be found;
+- pan from the talker's side relative to the listener's facing;
+- a low-pass and -4 dB when `LevelOutside.RayCast` finds the level's collision between them (every 250 ms);
+- a 100 ms echo, mixed in with distance.
+
 ### Chat
 
 Text chat isn't part of XNA or the original. It travels on ApocZ.Net's own channel: a TCP frame sent reliably to
@@ -375,4 +391,4 @@ The full list of switches is in the [developer guide](developer.md).
 
 ## Not yet
 
-Internet play without port forwarding, a dedicated server, vicinity voice chat, and IPv6.
+Internet play without port forwarding, a dedicated server, and IPv6.

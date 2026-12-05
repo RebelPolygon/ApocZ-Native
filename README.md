@@ -59,7 +59,7 @@ original look, frame rate and behaviour. On top of that:
   quality, anisotropic filtering up to 16x, field of view, brightness, a HUD toggle, music and effects
   volumes, and mouse options ([settings](docs/settings.md)).
 - **Multiplayer again.** Xbox Live is gone; ApocZ Native brings back LAN play, with joining by address,
-  private sessions, host migration and text chat ([multiplayer](docs/multiplayer.md)).
+  private sessions, host migration, text chat and vicinity voice chat ([multiplayer](docs/multiplayer.md)).
 - **Fixes**, including those promised for the never-released v1.3: character saves, tent limits and
   the save corruption behind "Code 4", tents kept through host changes, the vehicle teleport, infinite ammo and
   more
@@ -70,7 +70,8 @@ Windows); saves in `~/.local/share/ApocZ-Native/` or `Documents\SavedGames\ApocZ
 
 ## Roadmap
 
-- **Next:** vicinity voice chat, the last open v1.3 promise.
+- **Next:** the first release (portable Windows and Linux builds), after testing on real Windows and across
+  real networks.
 - **Later:** save loading that recovers from bad data, rebindable keys, internet play without port
   forwarding, an optional dedicated server.
 
@@ -107,7 +108,8 @@ from Linux. Developer tools and switches: [docs/developer.md](docs/developer.md)
 ApocZ is the work of its original developer; all rights to the game remain with its owners.
 ApocZ Native uses [FNA](https://github.com/FNA-XNA/FNA) (Ms-PL), [FNA3D](https://github.com/FNA-XNA/FNA3D),
 [FAudio](https://github.com/FNA-XNA/FAudio), [Theorafile](https://github.com/FNA-XNA/Theorafile) and
-[SDL3](https://github.com/libsdl-org/SDL) (zlib), and [Mono.Cecil](https://github.com/jbevain/cecil) (MIT).
+[SDL3](https://github.com/libsdl-org/SDL) (zlib), [Mono.Cecil](https://github.com/jbevain/cecil) (MIT) and
+[Concentus](https://github.com/lostromb/concentus) (BSD, Opus voice).
 
 FNA does not accept AI-generated contributions, so it is used **unmodified**, as a submodule; any fixes
 live in this repository. The game's networking ([`src/ApocZ.Net`](src/ApocZ.Net)) is written from scratch.

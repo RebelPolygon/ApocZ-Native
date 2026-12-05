@@ -145,10 +145,18 @@ sky stay dark; steps down make everything darker. It doesn't change the HUD or m
 | Master Volume | 0% to 100% | 100% |
 | Music Volume | 0% to 100% | 100% |
 | Effects Volume | 0% to 100% | 100% |
+| Voice Chat | Push to talk, Voice activation, Off | Push to talk |
+| Voice Quality | Modern, Classic, Uncompressed | Modern |
+| Voice Volume | 0% to 100% | 100% |
 
 100% is the original's level. Master sets everything; Music sets the theme song; Effects sets everything else
 (weapons, zombies, vehicles, the world, menu sounds). Each step changes the loudness evenly: 50% sounds about half
 as loud.
+
+**Voice Chat** is how you talk in multiplayer: hold B or the mouse's side button (push to talk), or talk whenever
+your microphone hears you (voice activation). **Voice Quality** is what you send: Modern, Classic (like an Xbox 360
+headset) or Uncompressed (for a local network). **Voice Volume** is how loud other players are, together with
+Master. See [multiplayer](multiplayer.md#voice-chat).
 
 ## Controls
 
@@ -216,7 +224,10 @@ With every value at its default, the file looks like this:
   "Audio": {
     "Master": 100,
     "Music": 100,
-    "Effects": 100
+    "Effects": 100,
+    "VoiceChat": "PushToTalk",
+    "VoiceQuality": "Modern",
+    "VoiceVolume": 100
   }
 }
 ```
@@ -276,3 +287,6 @@ Each entry is `"host"` or `"host:port"`, where host is an IPv4 address or a host
 | Key | Default | Meaning |
 |---|---|---|
 | `Master`, `Music`, `Effects` | `100` | Volumes in percent, `0` to `100` |
+| `VoiceChat` | `"PushToTalk"` | `"PushToTalk"`, `"VoiceActivation"`, `"Off"` |
+| `VoiceQuality` | `"Modern"` | `"Modern"`, `"Classic"`, `"Uncompressed"` |
+| `VoiceVolume` | `100` | Other players' voices, in percent |

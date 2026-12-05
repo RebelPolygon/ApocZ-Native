@@ -238,6 +238,9 @@ sealed class NetNode
                     case UdpKind.Batch:
                         Session?.OnBatch(buffer.AsSpan(5, n - 5));
                         break;
+                    case UdpKind.Voice:
+                        Session?.OnVoice(buffer.AsSpan(5, n - 5));
+                        break;
                 }
             }
             catch (Exception) { }   // a malformed datagram

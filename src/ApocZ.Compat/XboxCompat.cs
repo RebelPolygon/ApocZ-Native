@@ -133,6 +133,7 @@ public static class GameHooks
         PcInput.UpdateGlyphs(game);
         NameEditor.Draw(game);
         ChatBox.Draw(game);
+        VoiceChat.Draw(game);
         AddressPrompt.Draw(game);
         GameTrace.Frame();
         PcInput.DrawSettings(game);

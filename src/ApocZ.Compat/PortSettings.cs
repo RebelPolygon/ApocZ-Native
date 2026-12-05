@@ -70,4 +70,9 @@ public sealed class AudioSettings
     public int Master { get; set; } = 100;
     public int Music { get; set; } = 100;
     public int Effects { get; set; } = 100;
+
+    /// <summary>Vicinity voice chat (see VoiceChat): how you talk, what you send, and how loud others are.</summary>
+    public VoiceChat.Mode VoiceChat { get; set; } = Compat.VoiceChat.Mode.PushToTalk;
+    public VoiceChat.Quality VoiceQuality { get; set; } = Compat.VoiceChat.Quality.Modern;
+    public int VoiceVolume { get; set; } = 100;
 }

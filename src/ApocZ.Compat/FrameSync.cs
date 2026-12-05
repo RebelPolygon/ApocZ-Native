@@ -418,6 +418,7 @@ public static class FrameSync
         AudioVolume.Frame();
         Brightness.Frame(game.GraphicsDevice);
         ChatBox.Tick();
+        VoiceChat.Frame(game);
         double now = Now;
         if (!_levelFrame)
         {

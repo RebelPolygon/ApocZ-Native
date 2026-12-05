@@ -169,6 +169,9 @@ In a multiplayer session, press Enter or `/` to open a chat line at the bottom l
 (up to 120 characters), press Enter to send it, or Esc to close the line without sending. While the line is
 open, your keys go to the chat, not the game. Chat is keyboard only.
 
+Hold B, or the mouse's side button, to talk in voice chat (push to talk). With a controller, use voice activation
+instead (**Settings → Audio → Voice Chat**). See [multiplayer](multiplayer.md#voice-chat).
+
 ## Window
 
 F11 or Alt+Enter switches between a window and full screen, anywhere in the game. The choice is saved; it is

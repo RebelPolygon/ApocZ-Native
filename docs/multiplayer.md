@@ -58,6 +58,23 @@ that hosts. If you run more than one copy on that computer, the second copy uses
 In a session, press Enter or `/` to open a chat line, type, and press Enter to send it; Esc closes the line.
 Messages from everyone appear at the top left as "Name: message". Chat needs a keyboard.
 
+## Voice chat
+
+Voice chat is by distance, as v1.3 promised: you hear other survivors within about 100 yards (91 m), louder the
+closer they are, from their direction, and muffled when a building is between you. Players in your party (the game's
+clan) hear each other anywhere on the map.
+
+- **Talking:** hold B, or the mouse's side button (push to talk, the default). **Settings → Audio → Voice Chat**
+  can switch to voice activation, which talks whenever your microphone hears you (and is the way to talk with a
+  controller), or turn voice chat off.
+- **Quality:** **Settings → Audio → Voice Quality** sets what you send: **Modern** (the default, clear speech at
+  about 32 kbit/s), **Classic** (about 8 kbit/s, like an Xbox 360 headset) or **Uncompressed** (about 770 kbit/s,
+  for a local network).
+- **On screen:** while someone talks, their name shows at the bottom left; "Talking" shows while you do (both hide
+  with the HUD).
+
+Your microphone is the system's default recording device.
+
 ## When the host leaves
 
 The session carries on: the player who joined earliest among those remaining becomes the new host. A player

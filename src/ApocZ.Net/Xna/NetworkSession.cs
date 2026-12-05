@@ -560,6 +560,40 @@ public sealed class NetworkSession : IDisposable
     }
 
     /// <summary>A game datagram (UDP thread).</summary>
+    // ---- Voice (ApocZ.Net.Voice): straight to and from the network threads, outside the game's messages ----
+
+    ushort _voiceSequence;
+
+    internal byte LocalId => _local.Count > 0 ? _local[0].Id : (byte)0;
+
+    internal string? PeerName(byte id) => _peerList.FirstOrDefault(p => p.Gamer.Id == id)?.Gamer.Gamertag;
+
+    internal void SendVoice(byte[] frame)
+    {
+        var peers = _peerList;
+        if (IsDisposed || _ended || peers.Length == 0 || _local.Count == 0) return;
+        byte me = LocalId;
+        ushort sequence = _voiceSequence++;
+        var datagram = Wire.Build(w =>
+        {
+            w.Write(Wire.Magic);
+            w.Write((byte)UdpKind.Voice);
+            w.Write(SessionId);
+            w.Write(me);
+            w.Write(sequence);
+            w.Write(frame);
+        });
+        foreach (var peer in peers) Node.SendUdp(datagram, peer.Udp);
+    }
+
+    internal void OnVoice(ReadOnlySpan<byte> body)
+    {
+        if (body.Length < 12 || BitConverter.ToUInt64(body) != SessionId) return;
+        byte sender = body[8];
+        if (!_peerList.Any(p => p.Gamer.Id == sender)) return;
+        ApocZ.Net.Voice.Received(sender, BitConverter.ToUInt16(body[9..]), body[11..].ToArray());
+    }
+
     internal void OnDatagram(ReadOnlySpan<byte> body, IPEndPoint from)
     {
         if (body.Length < 12 || BitConverter.ToUInt64(body) != SessionId) return;

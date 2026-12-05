@@ -57,6 +57,7 @@ enum UdpKind : byte
     Answer = 2,     // [i64 echoed timestamp][u64 session][u8 gamers][u8 open][u16 port][8 x (bool set, i32 value)][string host name]
     Data = 3,       // [u64 session][u8 sender id][u8 SendDataOptions][u16 sequence][payload]
     Batch = 4,      // [u64 session][u8 sender id] then n x ([u8 SendDataOptions][u16 sequence][u16 length][payload])
+    Voice = 5,      // [u64 session][u8 sender id][u16 sequence][encoded voice frame] (ApocZ.Net.Voice)
 }
 
 readonly record struct Frame(TcpKind Kind, byte[] Body);
