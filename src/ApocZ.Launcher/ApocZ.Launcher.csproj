@@ -20,7 +20,8 @@
   </ItemGroup>
   <!-- Native FNA libraries, chosen by the platform being built for (dotnet publish -r win-x64 on Linux gets the
        Windows ones):
-       - Windows: FNA's prebuilt fnalibs (x64 DLLs and the D3D12 folder) in build/native/win-x64.
+       - Windows: FNA's prebuilt fnalibs (the x64 DLLs) in build/native/win-x64. Not the fnalibs D3D12 folder
+         (Microsoft's Agility SDK, redistributable only under extra obligations): Windows' own D3D12, or Vulkan, is used.
        - Linux release (-r linux-x64): fnalibs' lib64 (FNA3D, FAudio, SDL3, Theorafile; glibc 2.31) in
          build/native/linux-x64, so the build needs nothing from the system.
        - Linux development (scripts/build.sh): scripts/build-natives.sh's output in build/native/out, with the
@@ -36,7 +37,6 @@
   </ItemGroup>
   <ItemGroup Condition="'$(ForWindows)' == 'true'">
     <None Include="../../build/native/win-x64/*.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
-    <None Include="../../build/native/win-x64/D3D12/*" LinkBase="D3D12" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
   <!-- Replacement shaders, built by scripts/build-shaders.sh. -->
   <ItemGroup>

@@ -2,7 +2,7 @@
 # Builds the portable release zips into build/package/:
 #   ApocZ-Native-<version>-windows-x64.zip and ApocZ-Native-<version>-linux-x64.zip
 # Each is self-contained (.NET included) and carries FNA's prebuilt native libraries (fnalibs), so players need
-# nothing installed. Put the fnalibs first: x64 DLLs + D3D12/ in build/native/win-x64, lib64 in build/native/linux-x64.
+# nothing installed. Put the fnalibs first: x64 DLLs in build/native/win-x64 (not D3D12/), lib64 in build/native/linux-x64.
 # Run scripts/build-shaders.sh first. Usage: scripts/package.sh [version]   (default: the date, e.g. 2026.12.04)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,7 +11,7 @@ VERSION="${1:-$(date +%Y.%m.%d)}"
 EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || date +%s)}"
 OUT="$ROOT/build/package"
 need() { [ -e "$1" ] || { echo "missing $1 (see the comment at the top of this script)" >&2; exit 1; }; }
-need "$ROOT/build/native/win-x64/FNA3D.dll"; need "$ROOT/build/native/win-x64/D3D12"
+need "$ROOT/build/native/win-x64/FNA3D.dll"
 need "$ROOT/build/native/linux-x64/libFNA3D.so.0"; need "$ROOT/build/native/linux-x64/libSDL3.so.0"
 rm -rf "$OUT"; mkdir -p "$OUT"
 for target in win-x64:windows-x64 linux-x64:linux-x64; do
@@ -27,9 +27,6 @@ for target in win-x64:windows-x64 linux-x64:linux-x64; do
   cp "$F/lib/FAudio/LICENSE" "$lic/FAudio.txt"; cp "$F/lib/SDL3-CS/LICENSE" "$lic/SDL3-CS.txt"
   for l in "$F/lib/Theorafile/licenses/"*; do cp "$l" "$lic/Theorafile-$(basename "${l%.LICENSE}").txt"; done
   cp "$ROOT/licenses/"* "$lic/"
-  if [ "$rid" = win-x64 ] && [ ! -f "$lic/D3D12-AgilitySDK.txt" ]; then
-    echo "warning: licenses/D3D12-AgilitySDK.txt is missing; the Windows zip ships D3D12Core.dll without its licence" >&2
-  fi
   cp "$ROOT/README.md" "$dir/"
   [ -f "$ROOT/LICENSE" ] && cp "$ROOT/LICENSE" "$dir/"
   rm -f "$dir"/*.pdb

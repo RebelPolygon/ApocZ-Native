@@ -27,8 +27,9 @@ git submodule update --init --recursive
 
 `build-natives.sh` is Linux only. Windows builds use FNA's prebuilt
 [fnalibs](https://github.com/FNA-XNA/fnalibs-dailies): put the `x64` DLLs (`FNA3D.dll`, `FAudio.dll`, `SDL3.dll`,
-`libtheorafile.dll`) and the `D3D12` folder in `build/native/win-x64/`. The `D3D12` folder must stay next to the
-executable, matched to that `FNA3D.dll`.
+`libtheorafile.dll`) in `build/native/win-x64/`. Leave out the fnalibs `D3D12` folder (Microsoft's Agility SDK): it
+can only be redistributed under extra licence obligations, and the game runs on Windows' own D3D12 or on Vulkan
+without it.
 
 A self-contained build bundles .NET, so the player needs nothing installed. It works from Windows or Linux:
 
@@ -45,7 +46,7 @@ own libraries without it.
 `scripts/package.sh [version]` builds the two portable release zips into `build/package/`:
 `ApocZ-Native-<version>-windows-x64.zip` and `ApocZ-Native-<version>-linux-x64.zip`. Each is self-contained (.NET
 included), carries FNA's prebuilt native libraries and the licences of everything bundled (`licenses/`), and needs
-nothing installed beyond a graphics driver. Put the fnalibs in place first: the `x64` DLLs and `D3D12` in
+nothing installed beyond a graphics driver. Put the fnalibs in place first: the `x64` DLLs (not `D3D12`) in
 `build/native/win-x64/`, and `lib64` in `build/native/linux-x64/`. The Linux libraries are built against glibc 2.31,
 so the zip runs on most distributions from 2020 on.
 
