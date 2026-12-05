@@ -221,11 +221,15 @@ public sealed class NetworkSession : IDisposable
 
     static string LocalName() => Gamer.SignedInGamers[PlayerIndex.One]?.Gamertag is { Length: > 0 } name ? name : "Player";
 
+    /// <summary>The private session's code (normalized), or null for a public session (see ApocZ.Net.Privacy).</summary>
+    internal string? PrivateCode { get; private set; }
+
     internal static NetworkSession StartHosting(NetNode node, string name, int maxGamers, NetworkSessionProperties? properties)
     {
         if (node.Session is { IsDisposed: false } old) old.Dispose();
         var session = new NetworkSession(node, (ulong)Random.Shared.NextInt64(1, long.MaxValue), properties?.ToArray() ?? new int?[NetworkSessionProperties.Slots],
             Math.Clamp(maxGamers, 1, 254));
+        if (ApocZ.Net.Privacy.CreateNextPrivate) { ApocZ.Net.Privacy.CreateNextPrivate = false; session.PrivateCode = ApocZ.Net.Privacy.NewCode(); NetNode.Log($"private session, code {ApocZ.Net.Privacy.Format(session.PrivateCode)}"); }
         var local = new LocalNetworkGamer(session, 1, Gamer.SignedInGamers[PlayerIndex.One], name, 0);
         session._local.Add(local);
         session._all.Add(local);
@@ -252,7 +256,7 @@ public sealed class NetworkSession : IDisposable
     internal static NetworkSession FromJoin(NetNode node, FoundSession found, JoinOperation.Result join)
     {
         if (node.Session is { IsDisposed: false } old) old.Dispose();
-        var session = new NetworkSession(node, found.SessionId, found.Properties, 15) { AllowHostMigration = true, AllowJoinInProgress = true };
+        var session = new NetworkSession(node, found.SessionId, found.Properties, 15) { AllowHostMigration = true, AllowJoinInProgress = true, PrivateCode = join.PrivateCode };
         var local = new LocalNetworkGamer(session, join.YourId, Gamer.SignedInGamers[PlayerIndex.One], join.YourName, join.YourJoinSequence);
         session._local.Add(local);
         session._all.Add(local);
@@ -327,7 +331,9 @@ public sealed class NetworkSession : IDisposable
         ulong sessionId = r.ReadUInt64();
         string name = r.ReadString();
         int port = r.ReadUInt16();
+        var codes = ApocZ.Net.Privacy.Read(r);
         if (magic != Wire.Magic) { Reject(link, "Different game version"); return; }
+        if (PrivateCode != null && !codes.Contains(PrivateCode)) { Reject(link, "That session is private"); return; }
         if (!IsHost || _ended) { Reject(link, "That session has ended"); return; }
         if (sessionId != SessionId) { Reject(link, "That session has ended"); return; }
         if (_all.Count >= MaxGamers) { Reject(link, "The session is full"); return; }
@@ -352,6 +358,7 @@ public sealed class NetworkSession : IDisposable
                 w.Write(g.JoinSequence);
                 w.Write(g == _host);
             }
+            w.Write(PrivateCode ?? "");   // every member knows it, so a new host keeps the session private
         });
         if (!link.Send(TcpKind.Welcome, welcome)) return;
         var gamer = new NetworkGamer(this, id, name, sequence);
@@ -626,9 +633,10 @@ public sealed class NetworkSession : IDisposable
     }
 
     /// <summary>The answer to a discovery query (UDP thread), or null when not accepting players.</summary>
-    internal byte[]? Answer(long queryTime)
+    internal byte[]? Answer(long queryTime, IReadOnlyList<string> codes)
     {
         if (_answer is not { } template) return null;
+        if (PrivateCode != null && !codes.Contains(PrivateCode)) return null;   // private: only for those with the code
         var answer = (byte[])template.Clone();
         BitConverter.TryWriteBytes(answer.AsSpan(5), queryTime);
         return answer;

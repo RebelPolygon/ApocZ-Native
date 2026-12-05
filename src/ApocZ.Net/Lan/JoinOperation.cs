@@ -11,7 +11,7 @@ namespace ApocZ.Net.Lan;
 sealed class JoinOperation : IAsyncResult
 {
     internal sealed record Member(byte Id, string Name, uint JoinSequence, bool IsHost, Connection Link, IPEndPoint Udp);
-    internal sealed record Result(byte YourId, uint YourJoinSequence, string YourName, List<Member> Members);
+    internal sealed record Result(byte YourId, uint YourJoinSequence, string YourName, List<Member> Members, string? PrivateCode);
 
     readonly NetNode _node;
     readonly FoundSession _found;
@@ -49,7 +49,7 @@ sealed class JoinOperation : IAsyncResult
             var host = Connection.Open(found.EndPoint, 3000)
                 ?? throw new NetworkSessionJoinException("Couldn't reach the host", NetworkSessionJoinError.SessionNotFound);
             links.Add(host);
-            host.Send(TcpKind.Hello, Wire.Build(w => { w.Write(Wire.Magic); w.Write(found.SessionId); w.Write(name); w.Write((ushort)node.Port); }));
+            host.Send(TcpKind.Hello, Wire.Build(w => { w.Write(Wire.Magic); w.Write(found.SessionId); w.Write(name); w.Write((ushort)node.Port); Privacy.Write(w, Privacy.Codes); }));
             var reply = host.TakeNext(5000) ?? throw new NetworkSessionJoinException("The host didn't answer");
             if (reply.Kind == TcpKind.Reject) throw new NetworkSessionJoinException(Wire.Reader(reply.Body).ReadString());
             if (reply.Kind != TcpKind.Welcome) throw new NetworkSessionJoinException("Unexpected answer from the host");
@@ -87,7 +87,8 @@ sealed class JoinOperation : IAsyncResult
                     throw new NetworkSessionJoinException(ack is { Kind: TcpKind.Reject } no ? Wire.Reader(no.Body).ReadString() : $"{memberName} didn't answer");
                 members.Add(new Member(id, memberName, sequence, isHost, link, endPoint));
             }
-            return new Result(yourId, yourSequence, name, members);
+            string? code = r.BaseStream.Position < r.BaseStream.Length && r.ReadString() is { Length: > 0 } c ? c : null;
+            return new Result(yourId, yourSequence, name, members, code);
         }
         catch (Exception)
         {

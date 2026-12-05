@@ -16,6 +16,14 @@ your local network or to an address you type in.
 From the main menu, choose **Multiplayer → Create Session**. Players on your network see your session in their
 list and can join it.
 
+### Private sessions
+
+**Multiplayer → Create Private Session** creates a session nobody sees in their list. The game shows you its code
+at the top left, such as `ZK4-91P`; give it to the players you want. They type it into **Multiplayer → Add Address**
+(in any case, with or without the dash), and the session appears in their list; without the code it stays hidden,
+and joining is refused. Every player in the session knows the code, so it stays private when the host leaves. The
+code also shows above the chat line while you type.
+
 ## Joining on your local network
 
 Open **Multiplayer**. Sessions on your network appear in the list on the right, with the host's name, the
@@ -29,7 +37,8 @@ Sessions are found by broadcast, so the players need to be on the same local net
 To join a host outside your local network, for example one who has forwarded a port on their router, or one
 on the same VPN:
 
-1. Choose **Multiplayer → Add Address**.
+1. Choose **Multiplayer → Add Address**. (The same box takes a private session's code; see
+   [Private sessions](#private-sessions).)
 2. Type the host's IP address or host name, such as `192.168.1.20` or `friend.example.org`.
 3. Press Enter.
 
@@ -52,10 +61,11 @@ Messages from everyone appear at the top left as "Name: message". Chat needs a k
 ## When the host leaves
 
 The session carries on: the player who joined earliest among those remaining becomes the new host. A player
-who stops responding for 10 seconds is dropped from the session.
+who stops responding for 10 seconds is dropped from the session. A private session stays private, and the new host
+is shown its code.
 
 The pause menu's **Invite Friend** is dimmed: it opened the Xbox friends list, which has no equivalent on PC.
-Use **Add Address** instead.
+Use **Add Address**, or a private session's code, instead.
 
 ## Ports
 

@@ -124,14 +124,14 @@ sealed class NetNode
         }
     }
 
-    byte[] Query()
+    /// <summary>A discovery query: the time (echoed back, for the ping) and the private codes this player knows.</summary>
+    byte[] Query() => Wire.Build(w =>
     {
-        var query = new byte[13];
-        BitConverter.TryWriteBytes(query, Wire.Magic);
-        query[4] = (byte)UdpKind.Query;
-        BitConverter.TryWriteBytes(query.AsSpan(5), Now);
-        return query;
-    }
+        w.Write(Wire.Magic);
+        w.Write((byte)UdpKind.Query);
+        w.Write(Now);
+        Privacy.Write(w, Privacy.Codes);
+    });
 
     /// <summary>Asks the known addresses (ApocZ.Net.Direct). Name lookups can block, so this runs off the calling thread.</summary>
     public void QueryDirect()
@@ -226,7 +226,8 @@ sealed class NetNode
                 switch ((UdpKind)buffer[4])
                 {
                     case UdpKind.Query:
-                        if (Session?.Answer(BitConverter.ToInt64(buffer, 5)) is { } answer) SendUdp(answer, sender);
+                        using (var q = new BinaryReader(new MemoryStream(buffer, 13, n - 13, writable: false)))
+                            if (Session?.Answer(BitConverter.ToInt64(buffer, 5), Privacy.Read(q)) is { } answer) SendUdp(answer, sender);
                         break;
                     case UdpKind.Answer:
                         using (var r = new BinaryReader(new MemoryStream(buffer, 5, n - 5, writable: false))) OnAnswer(r, sender);

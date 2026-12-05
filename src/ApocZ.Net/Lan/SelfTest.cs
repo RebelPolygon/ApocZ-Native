@@ -58,7 +58,7 @@ public static class SelfTest
 
         // Only this test's own sessions: a copy of the game may be hosting on this machine too.
         List<FoundSession> Find(Lan.NetNode node, NetworkSessionProperties search) =>
-            node.Find(search).Where(f => f.HostName is "Alice" or "Bob" or "Carol" or "Dora").ToList();
+            node.Find(search).Where(f => f.HostName is "Alice" or "Bob" or "Carol" or "Dora" or "Erin" or "Frank").ToList();
 
         List<FoundSession> FindUntil(Lan.NetNode node, NetworkSessionProperties search, Func<List<FoundSession>, bool> done, params Probe[] pump)
         {
@@ -204,6 +204,42 @@ public static class SelfTest
         Check(found.Any(s => s.HostName == "Dora" && s.EndPoint.Port == 31440), "found once its address is known");
         Direct.Set([]);
         dora.Session.Dispose();
+
+        log("A private session: hidden without its code, joined with it, still private after the host leaves");
+        Privacy.Clear();
+        Privacy.CreateNextPrivate = true;
+        var erin = new Probe { Session = NetworkSession.StartHosting(nodeA, "Erin", 15, search) };
+        erin.Hook();
+        erin.Session.AllowHostMigration = true;
+        erin.Session.AllowJoinInProgress = true;
+        PumpFor(50, erin);
+        string? code = erin.Session.PrivateCode;
+        Check(code != null && Privacy.Normalize(Privacy.Format(code)) == code && !Privacy.CreateNextPrivate, "a private session gets a code");
+        PumpFor(1600, erin);   // a discovery round or two
+        Check(Find(nodeB, search).All(f => f.HostName != "Erin"), "not listed without its code");
+        var guess = new FoundSession { SessionId = erin.Session.SessionId, EndPoint = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, nodeA.Port), HostName = "Erin" };
+        string refused = "";
+        try { Join(nodeB, "Frank", guess, erin); } catch (NetworkSessionJoinException e) { refused = e.Message; }
+        Check(refused == "That session is private", "a join without the code is turned away");
+        Check(Privacy.Add(Privacy.Format(code!).ToLowerInvariant()) && !Privacy.Add("not a code"), "codes are checked, in any case");
+        found = FindUntil(nodeB, search, f => f.Any(s => s.HostName == "Erin"), erin);
+        Check(found.Any(s => s.HostName == "Erin"), "listed with its code");
+        var frank = Join(nodeB, "Frank", found.First(s => s.HostName == "Erin"), erin);
+        var gina = Join(nodeC, "Gina", found.First(s => s.HostName == "Erin"), erin, frank);
+        PumpFor(300, erin, frank, gina);
+        Check(frank.Session.PrivateCode == code && gina.Session.PrivateCode == code, "members learn the code");
+        erin.Session.Dispose();
+        PumpFor(800, frank, gina);
+        Check(frank.Session.IsHost && frank.Session.PrivateCode == code, "the new host keeps it private");
+        Privacy.Clear();
+        PumpFor(1600, frank, gina);
+        var nodeE = new Lan.NetNode(0);
+        Check(FindUntil(nodeE, search, f => f.Any(s => s.HostName == "Frank"), frank, gina).All(f => f.HostName != "Frank"), "after the host change: still hidden without the code");
+        Privacy.Add(code!);
+        Check(FindUntil(nodeE, search, f => f.Any(s => s.HostName == "Frank"), frank, gina).Any(f => f.HostName == "Frank"), "and listed with it");
+        Privacy.Clear();
+        frank.Session.Dispose();
+        gina.Session.Dispose();
 
         log(failures == 0 ? "all checks passed" : $"{failures} check(s) failed");
         return failures;

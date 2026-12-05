@@ -184,6 +184,7 @@ in [rendering.md](rendering.md).
 | `APOCZ_NET_LOG=1` | Log traffic every 5 s |
 | `APOCZ_NET_PLAIN=1` | No batching, routing, compression or smoothing |
 | `APOCZ_NET_ROUND=0` | Send join-download zombie positions exactly |
+| `APOCZ_PRIVATE=code` | With `APOCZ_NET_AUTO=host`: host privately with this code; otherwise know it |
 
 `APOCZ_NET_PORT` replaces the first free port in 31416–31431. `APOCZ_JOIN` works like **Add Address**, for one
 run.

@@ -85,6 +85,6 @@ partial class Relinker
         if (setup == null) return;
         var add = module.ImportReference(_compat.GetType("ApocZ.Compat.AddressPrompt").Methods.Single(m => m.Name == "AddEntry"));
         InsertBeforeReturns(setup, il => [il.Create(OpCodes.Ldarg_0), il.Create(OpCodes.Call, add)]);
-        _log("  Multiplayer menu: an Add Address entry (join by address)");
+        _log("  Multiplayer menu: Create Private Session and Add Address entries");
     }
 }

@@ -140,12 +140,13 @@ Esc or Backspace (B) is No.
 
 ### Multiplayer
 
-- Point at **Create Session**, **Add Address** or **Exit**, or at a session in the list, and click to choose
-  it. Clicking a session joins it.
+- Point at **Create Session**, **Create Private Session**, **Add Address** or **Exit**, or at a session in the
+  list, and click to choose it. Clicking a session joins it.
 - The wheel scrolls the session list; right click goes back.
 - With the keyboard or a controller, Right (D-pad right) moves into the session list and Left moves back out;
   Enter (A) joins.
-- In the **Add Address** box, type the address and press Enter; Esc or right click cancels.
+- In the **Add Address** box, type an address or a private session's code and press Enter; Esc or right click
+  cancels.
 
 See [multiplayer](multiplayer.md) for hosting and joining.
 

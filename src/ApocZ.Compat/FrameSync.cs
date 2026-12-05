@@ -417,6 +417,7 @@ public static class FrameSync
         TextureFiltering.Frame(game.GraphicsDevice);
         AudioVolume.Frame();
         Brightness.Frame(game.GraphicsDevice);
+        ChatBox.Tick();
         double now = Now;
         if (!_levelFrame)
         {

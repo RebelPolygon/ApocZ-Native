@@ -40,8 +40,8 @@ static class Wire
 
 enum TcpKind : byte
 {
-    Hello = 1,      // joiner -> host: [u32 magic][u64 session][string name][u16 port]
-    Welcome = 2,    // host -> joiner: [u8 your id][u32 your join seq][u8 n] n x [u8 id][string name][string ip][u16 port][u32 join seq][bool host]
+    Hello = 1,      // joiner -> host: [u32 magic][u64 session][string name][u16 port][u8 n][n x string private code]
+    Welcome = 2,    // host -> joiner: [u8 your id][u32 your join seq][u8 n] n x [u8 id][string name][string ip][u16 port][u32 join seq][bool host][string private code or ""]
     Reject = 3,     // [string reason]
     PeerHello = 4,  // joiner -> other member: [u64 session][u8 id][string name][u16 port][u32 join seq]
     PeerAck = 5,
@@ -53,7 +53,7 @@ enum TcpKind : byte
 
 enum UdpKind : byte
 {
-    Query = 1,      // [i64 timestamp]
+    Query = 1,      // [i64 timestamp][u8 n][n x string private code]
     Answer = 2,     // [i64 echoed timestamp][u64 session][u8 gamers][u8 open][u16 port][8 x (bool set, i32 value)][string host name]
     Data = 3,       // [u64 session][u8 sender id][u8 SendDataOptions][u16 sequence][payload]
     Batch = 4,      // [u64 session][u8 sender id] then n x ([u8 SendDataOptions][u16 sequence][u16 length][payload])

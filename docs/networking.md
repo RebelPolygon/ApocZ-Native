@@ -250,6 +250,15 @@ Each member raises `GamerJoined` for the newcomer at the first `Update()` after 
   The session keeps its id, and the new host starts answering discovery.
 - If host migration is off, losing the host ends the session (`SessionEnded`, "host ended session").
 
+### Private sessions
+
+A private session (`ApocZ.Net.Privacy`) has a six-character code from an alphabet without look-alikes (no 0, O, 1,
+I or L). Discovery queries end with the codes the player has entered, and a private host answers only a query that
+holds its code, so it is missing from other lists. **Hello** carries the same codes, and a private host answers
+**Reject** ("That session is private") without its code. **Welcome** ends with the code, so every member knows it
+and a member that becomes host keeps answering and refusing the same way. Messages from older copies, which end
+before the codes, read as "no codes".
+
 ### Chat
 
 Text chat isn't part of XNA or the original. It travels on ApocZ.Net's own channel: a TCP frame sent reliably to
@@ -359,5 +368,4 @@ The full list of switches is in the [developer guide](developer.md).
 
 ## Not yet
 
-Internet play without port forwarding, a dedicated server, vicinity voice chat, private sessions (invitations
-are not supported), and IPv6.
+Internet play without port forwarding, a dedicated server, vicinity voice chat, and IPv6.

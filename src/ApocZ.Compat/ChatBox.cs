@@ -76,6 +76,25 @@ public static class ChatBox
 
     static string Clean(string text) => new([.. text.Select(c => Printable(c) ? c : '?')]);
 
+    // ---- The private session's code (main thread, FrameSync.EndFrame) -------------------------------------------
+
+    static string? _shownCode;
+    static bool _shownAsHost;
+
+    /// <summary>Tells the player a private session's code when it starts, and again when they become its host (to
+    /// invite others).</summary>
+    public static void Tick()
+    {
+        string? code = ApocZ.Net.Privacy.CurrentCode;
+        bool host = code != null && ApocZ.Net.Privacy.IsHost;
+        if (code != _shownCode || (host && !_shownAsHost))
+        {
+            if (code != null) Show("Private session", $"code {code}" + (host ? " (share it to invite players)" : ""));
+            _shownCode = code;
+            _shownAsHost = host;
+        }
+    }
+
     static void Show(string sender, string text)
     {
         Console.Error.WriteLine($"[chat] {sender}: {text}");
@@ -113,6 +132,8 @@ public static class ChatBox
         _batch.DrawString(font, "Say: ", at, Color.Gold, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
         at.X += font.MeasureString("Say: ").X * scale;
         _batch.DrawString(font, shown + caret, at, Color.White, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+        if (ApocZ.Net.Privacy.CurrentCode is { } code)
+            _batch.DrawString(font, $"Private session: code {code}", new Vector2(box.X + 10, box.Y - 26), Color.Gray, 0, Vector2.Zero, 0.75f, SpriteEffects.None, 0);
         _batch.End();
         device.Viewport = viewport;
     }
